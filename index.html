@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RotSTHN: Rotation-Aware UAV Thermal Geo-localization with Uncertainty-Guided Heading Search</title>
+  <meta name="description"
+    content="RotSTHN: Rotation-Aware UAV Thermal Geo-localization with Uncertainty-Guided Heading Search">
+  <meta name="keywords"
+    content="Thermal Geo-localization, Satellite Imagery, Deep Homography Estimation, Uncertainty Estimation, Heading Search, UAV Navigation">
+  <meta property="og:type" content="website">
+  <meta property="og:title"
+    content="RotSTHN: Rotation-Aware UAV Thermal Geo-localization with Uncertainty-Guided Heading Search">
+  <meta property="og:description"
+    content="A rotation-aware deep homography estimator with uncertainty-guided heading search for UAV thermal geo-localization under any heading error.">
+  <meta property="og:url" content="https://xjh19971.github.io/RotSTHN/">
+  <meta property="og:image" content="https://xjh19971.github.io/RotSTHN/static/images/teaser.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/title_image.png" type="image/png">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script defer src="./static/js/index.js"></script>
+
+  <style>
+    .highlight-box {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .highlight-item {
+      flex: 1 1 200px;
+      max-width: 240px;
+      text-align: center;
+      padding: 1.25rem 1rem;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e8e8e8;
+    }
+
+    .highlight-item .num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #3273dc;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .highlight-item .label {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 0.4rem;
+    }
+
+    figure {
+      margin: 1.5rem 0 1.5rem 0;
+    }
+
+    figure img {
+      display: block;
+      margin: 0 auto;
+    }
+
+    figcaption {
+      text-align: justify;
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 0.75rem;
+    }
+
+    .figure-teaser img {
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .section-text {
+      text-align: justify;
+    }
+
+    .project-video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    .video-note {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 0.4rem;
+      text-align: right;
+    }
+
+    /* stacked superscript and subscript, e.g. p^{t-1}_{img} */
+    .ss {
+      display: inline-block;
+      vertical-align: -0.45em;
+      line-height: 1;
+      font-size: 0.72em;
+      text-align: left;
+    }
+
+    .ss>span {
+      display: block;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    @media (max-width: 640px) {
+      .highlight-item {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar" role="navigation" aria-label="main navigation">
+    <div class="navbar-brand">
+      <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </a>
+    </div>
+    <div class="navbar-menu">
+      <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+        <a class="navbar-item" href="https://xjh19971.github.io/">
+          <span class="icon">
+            <i class="fas fa-home"></i>
+          </span>
+        </a>
+
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link">
+            Related Research
+          </a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="https://xjh19971.github.io/STGL/">
+              STGL
+            </a>
+            <a class="navbar-item" href="https://xjh19971.github.io/STHN/">
+              STHN
+            </a>
+            <a class="navbar-item" href="https://xjh19971.github.io/UASTHN/">
+              UASTHN
+            </a>
+            <a class="navbar-item" href="https://xjh19971.github.io/ThermalGen/">
+              ThermalGen
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </nav>
+
+
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-2 publication-title">Rotation-Aware UAV Thermal Geo-localization with
+              Uncertainty-Guided Heading Search</h1>
+            <h2 class="subtitle is-4 publication-venue">arXiv Preprint, 2026</h2>
+            <div class="is-size-6 publication-authors">
+              <span class="author-block">
+                <a href="https://xjh19971.github.io">Jiuhong Xiao</a><sup>1,2</sup>,</span>
+              <span class="author-block">
+                <a href="https://scholar.google.nl/citations?user=QdEEZdEAAAAJ&amp;hl=en">Ning Zhang</a><sup>3</sup>,</span>
+              <span class="author-block">
+                <a href="https://scholar.google.com/citations?user=ZLfUQOgAAAAJ">Adrian Bojko</a><sup>3</sup>,</span>
+              <span class="author-block">
+                <a href="https://arplaboratory.github.io/">Giuseppe Loianno</a><sup>2</sup></span>
+            </div>
+
+            <div class="is-size-6 publication-authors">
+              <span class="author-block"><sup>1</sup>New York University,
+                <sup>2</sup>University of California, Berkeley,
+                <sup>3</sup>Technology Innovation Institute
+              </span>
+            </div>
+
+            <div class="column has-text-centered">
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2612.23820" class="external-link button is-normal">
+                  <span class="icon">
+                    <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/2612.23820" class="external-link button is-normal">
+                  <span class="icon">
+                    <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>PDF</span>
+                </a>
+              </span>
+              <!-- Video button: points to the video section for now; after the YouTube upload use https://youtu.be/VIDEO_ID -->
+              <span class="link-block">
+                <a href="#video" class="external-link button is-normal">
+                  <span class="icon">
+                    <i class="fab fa-youtube"></i>
+                  </span>
+                  <span>Video</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a class="external-link button is-normal" disabled>
+                  <span class="icon">
+                    <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code (coming soon)</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TL;DR -->
+      <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-full">
+            <div class="notification is-info is-light" style="margin-bottom: 0;">
+              <h2 class="title is-3">TL;DR</h2>
+              <p class="is-size-5">
+                <strong>RotSTHN</strong>, a rotation-aware deep homography estimator, and <strong>RotTTA</strong>, an
+                uncertainty-guided heading search, match UAV thermal images to satellite maps under
+                <strong>any heading error</strong>. An uncertainty gate and a &chi;<sup>2</sup> innovation test reject
+                unreliable matches, and the system localizes reliably without losing track under heading errors up to
+                <strong>&plusmn;180&deg;</strong> and odometry drift up to <strong>3%</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video: self-hosted for now -->
+  <section class="section" id="video">
+    <div class="container is-max-desktop has-text-centered">
+      <h2 class="title is-3">Video</h2>
+      <video class="project-video" controls preload="metadata" playsinline>
+        <source src="static/videos/rotsthn_video.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <!-- After the YouTube upload, replace the <video> element above with
+      <div class="publication-video">
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/VIDEO_ID" title="YouTube video player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+      and delete static/videos/. -->
+      <p class="video-note">Satellite imagery: Esri.</p>
+    </div>
+  </section>
+
+  <!-- Teaser -->
+  <section class="hero teaser">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <figure class="figure-teaser">
+          <img src="static/images/teaser.jpg" width="1183" height="1154"
+            alt="Heading search and failure detection under a 120 degree heading error">
+          <figcaption>
+            <strong>Heading search and failure detection under a 120&deg; heading error.</strong> RotTTA rotates the
+            satellite crop to <i>K</i>&nbsp;=&nbsp;4 candidate headings, and RotSTHN keeps the least uncertain one,
+            90&deg;, whose match (blue) is 8.7&nbsp;m from the ground truth (green). Before fusion, the match must pass
+            both the uncertainty gate and a &chi;<sup>2</sup> innovation gate against the navigation filter's
+            prediction. Satellite imagery: Esri.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="hero is-small is-light">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-full">
+            <h2 class="title is-3">Abstract</h2>
+            <div class="content has-text-justified">
+              <p>
+                Thermal geo-localization enables Unmanned Aerial Vehicles (UAVs) to navigate without a Global
+                Navigation Satellite System (GNSS) during daytime and nighttime. Matching thermal images to a satellite
+                crop requires heading pre-alignment and failure detection. We present <em>RotSTHN</em>, a
+                rotation-aware deep homography estimator whose architecture tolerates heading errors on low-contrast,
+                textureless terrain far beyond those covered by existing methods. We further introduce
+                <em>Rotation-Aware Test-Time Augmentation (RotTTA)</em>, which extends this tolerance to arbitrary
+                headings: we define multiple candidate headings, rotate the satellite crop to each of them, keep the
+                least uncertain match, and calibrate the rejection threshold in a data-driven manner. For failure
+                detection, the same uncertainty rejects unreliable matches, and a &chi;<sup>2</sup> test against a
+                Kalman filter's prediction removes the remaining outliers. In replays of nine recorded flights with two
+                different thermal cameras, during the day and at night, accepted matches have a mean error of
+                5.7&ndash;27.4&nbsp;m. When heading errors up to &plusmn;180&deg; and odometry drift up to 3% are
+                injected on four of them, and each estimate determines where the next match searches, the system
+                localizes reliably without losing track. Under these challenging conditions, it achieves a
+                51&ndash;93% lower mean error than the state-of-the-art solution at &plusmn;180&deg;.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Results -->
+  <section class="section">
+    <div class="container is-max-desktop has-text-centered">
+      <h2 class="title is-3">Key Results</h2>
+      <div class="highlight-box">
+        <div class="highlight-item">
+          <div class="num">5.7&ndash;27.4&nbsp;m</div>
+          <div class="label">mean error of accepted matches in replays of nine recorded flights, day and night</div>
+        </div>
+        <div class="highlight-item">
+          <div class="num">&plusmn;180&deg;</div>
+          <div class="label">heading error without losing track, with odometry drift up to 3%</div>
+        </div>
+        <div class="highlight-item">
+          <div class="num">51&ndash;93%</div>
+          <div class="label">lower mean error than the state-of-the-art solution at &plusmn;180&deg;</div>
+        </div>
+        <div class="highlight-item">
+          <div class="num">52.8&nbsp;km</div>
+          <div class="label">closed-loop simulated flight without GNSS, with a mean match error of 10.1&nbsp;m</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Motivation -->
+  <section class="hero is-light">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Why Rotation-Aware?</h2>
+        <div class="content section-text">
+          <p>
+            The state-of-the-art local thermal geo-localization methods, <a
+              href="https://xjh19971.github.io/STHN/">STHN</a> and <a
+              href="https://xjh19971.github.io/UASTHN/">UASTHN</a>, estimate a deep homography between the thermal
+            image and the satellite map. Trained with little or no rotation augmentation, they depend on an accurate
+            heading. Widening the augmentation range alone does not help: once its training range exceeds
+            &plusmn;45&deg; (&plusmn;15&deg; on the low-contrast stitched basemap), UASTHN's error on the accepted
+            frames exceeds 40&nbsp;m, and it rejects over 25% of the frames. We therefore design RotSTHN, whose network
+            and training scheme make even a &plusmn;180&deg; range trainable. Still, a model trained on
+            &plusmn;180&deg; rejects at least twice as many frames as one trained on &plusmn;45&deg;. This trade-off
+            motivates the core of our approach: a narrow-range model combined with a search over candidate headings.
+          </p>
+        </div>
+        <figure>
+          <img src="static/images/motivation.png" width="1800" height="829" loading="lazy"
+            alt="Localization error and rejection rate of UASTHN and RotSTHN against the training rotation range">
+          <figcaption>
+            <strong>Comparison between RotSTHN and the state-of-the-art homography-based baseline.</strong> Replay of
+            C1 against the RGB satellite basemap (top row) and of A1 against the grayscale stitched basemap (bottom
+            row), plotted against the rotation-augmentation range used in training. Left two panels: mean localization
+            error over the frames that pass the uncertainty gate, before and after offset correction, on a logarithmic
+            axis with the gap between the two shaded. Right two panels: rejection rate. Results are shown for
+            unrotated inputs and for inputs rotated within the training range. All models run without heading search
+            (<i>K</i>&nbsp;=&nbsp;1) and reject with their own uncertainty threshold.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method Overview -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Method Overview</h2>
+      <div class="content section-text">
+        <p>
+          The system pre-aligns each thermal image with the heading of the navigation filter, matches it against a
+          satellite crop centered at the filter prediction and rotated to each of <i>K</i> candidate headings, and
+          keeps the least uncertain match. The uncertainty gate and a &chi;<sup>2</sup> innovation test then validate
+          this match before it is used for navigation. As long rejection gaps let the estimate drift away from correct
+          matches, the filter re-acquires the track from mutually consistent matches that fail only the innovation
+          test.
+        </p>
+      </div>
+      <figure>
+        <img src="static/images/framework.png" width="2000" height="1079" loading="lazy"
+          alt="System overview with the matching system, the validation system and the navigation filter">
+        <figcaption>
+          <strong>System overview.</strong> The satellite crop <i>I</i><sub>S</sub> is centered at the filter
+          prediction <i>p&#770;</i><sup><i>t</i></sup> in closed loop and at the ground truth of the previous frame
+          <i>p</i><span class="ss"><span><i>t</i>&minus;1</span><span>img</span></span> in open loop, so only the closed
+          loop feeds the estimate back into matching. The thermal image <i>I</i><sub>T</sub> is pre-aligned with the
+          filter heading &theta;<sub>filter</sub>. In the matching system, RotTTA crops <i>I</i><sub>T</sub> on a grid
+          of <i>N</i> crops and rotates <i>I</i><sub>S</sub> to each of <i>K</i> candidate headings, and RotSTHN keeps
+          the candidate <i>k</i><sup>*</sup> with the lowest uncertainty
+          <i>U</i><span class="ss"><span>TTA</span><span><i>k</i></span></span> and refines it. In the validation
+          system, a match must lie within the capture radius and pass the uncertainty gate. After the optional offset
+          correction, it must pass the innovation gate, a &chi;<sup>2</sup> test on its innovation
+          &nu;<sup><i>t</i></sup> with respect to <i>p&#770;</i><sup><i>t</i></sup>, before the navigation filter fuses
+          it. Re-acquisition resets the filter when at least <i>N</i><sub>r</sub> rejected matches agree. The
+          navigation filter differs between the evaluation settings.
+        </figcaption>
+      </figure>
+
+      <div class="content section-text" style="margin-top: 2rem;">
+        <p>
+          The network and rotation curriculum of RotSTHN extend reliable matching in challenging regions from the
+          &plusmn;15&deg; of existing methods to &plusmn;45&deg; and make &plusmn;180&deg; training feasible. RotTTA
+          rotates the satellite crop to <i>K</i> evenly spaced candidate headings, estimates the uncertainty at each
+          heading from a fixed grid of thermal crops, keeps the least uncertain one, and calibrates its rejection
+          threshold in a data-driven manner.
+        </p>
+      </div>
+      <figure>
+        <img src="static/images/network.png" width="2000" height="631" loading="lazy"
+          alt="RotSTHN network with a coarse stage and a fine stage">
+        <figcaption>
+          <strong>RotSTHN.</strong> Coarse stage: separate encoders <i>E</i><sub>S</sub> and <i>E</i><sub>T</sub>
+          with output dimension <i>d</i>, the correlation pyramid <i>C</i> of their features, and <i>n</i> iterations
+          of the update block, each regressing a corner displacement &Delta;<b>c</b><sub><i>i</i></sub>. The
+          uncertainty <i>U</i><sup>TTA</sup> is computed over the <i>N</i> thermal inputs
+          <i>I</i><span class="ss"><span>(<i>m</i>)</span><span>T</span></span> of RotTTA, where
+          <i>m</i>&nbsp;=&nbsp;1 is the uncropped image. With <i>K</i>&nbsp;&gt;&nbsp;1 candidate headings, only the
+          candidate with the lowest <i>U</i><sup>TTA</sup> goes on to the fine stage. Fine stage: the satellite map is
+          re-cropped around the coarse corners, and a second network of the same design with fewer pyramid levels
+          refines them to <b>&#265;</b>&prime;.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Heading Search -->
+  <section class="hero is-light">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Heading Search</h2>
+        <div class="content section-text">
+          <p>
+            Beyond its training range a model fails: trained at &plusmn;45&deg; and tested at &plusmn;180&deg;, it
+            stops following rotations beyond about 60&deg;, and the uncertainty gate rejects only part of these
+            failures. Heading search (<i>K</i>&nbsp;&gt;&nbsp;1) replaces this failure with a choice among <i>K</i>
+            rotated crops and works when the nearest candidate lies within the training range. With
+            <i>K</i>&nbsp;=&nbsp;4, a &plusmn;45&deg; model handles any heading error and rejects fewer frames than a
+            &plusmn;180&deg; model at a similar localization error.
+          </p>
+        </div>
+        <figure>
+          <img src="static/images/heading_search.png" width="2000" height="709" loading="lazy"
+            alt="Localization error and rejection rate under fixed and random-walk heading errors with K = 1, 2 and 4">
+          <figcaption>
+            <strong>Heading error beyond the training range, with and without heading search.</strong> Two-stage
+            RotSTHN with stage&nbsp;1 frozen, trained at &plusmn;45&deg; and &plusmn;90&deg;, each with
+            <i>K</i>&nbsp;=&nbsp;1, 2 and 4 candidate headings (<i>K</i>&nbsp;=&nbsp;1: no search), and the model trained
+            at &plusmn;180&deg; (<i>K</i>&nbsp;=&nbsp;1) for reference. A1 (stitched), open-loop replay. (a)&nbsp;The
+            whole replay is rotated by a constant &theta;<sub>sim</sub>. (b)&nbsp;&theta;<sub>sim</sub> follows a random
+            walk clipped to &plusmn;&theta;<span class="ss"><span>max</span><span>sim</span></span>. Top: mean
+            localization error before offset correction over all matched frames. Middle: over accepted frames, both on
+            a log scale. Bottom: rejection rate.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closed-Loop Replay -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Closed-Loop Replay</h2>
+      <div class="content section-text">
+        <p>
+          In closed-loop replay, the satellite crop is centered at the navigation filter's prediction, so matching
+          errors and drift carry over to later frames. Closed-loop replays of four recorded flights keep the track at a
+          mean state error of 5.5&ndash;23.4&nbsp;m for heading errors up to &plusmn;180&deg; and odometry drift up to
+          3%, and at &plusmn;180&deg; their error is 51&ndash;93% lower than with the best existing method.
+        </p>
+      </div>
+      <figure>
+        <img src="static/images/closed_loop_replay.jpg" width="2000" height="681" loading="lazy"
+          alt="Closed-loop replay on C1: trajectories and state error over the distance along the track">
+        <figcaption>
+          <strong>Closed-loop replay on C1</strong> at &plusmn;180&deg; heading error with 3% odometry drift, all
+          methods trained at &plusmn;45&deg;. Legend: mean state error, &dagger;: track lost. Left: ground truth and
+          estimates, with the distance along the ground-truth track (km). Right: state error over that distance,
+          shaded where the heading error lies beyond &plusmn;45&deg; (for STHN only until it loses the track).
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Closed-Loop Flight Simulation -->
+  <section class="hero is-light">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Closed-Loop Flight Simulation</h2>
+        <div class="content section-text">
+          <p>
+            Because closing the loop on a real UAV under large heading errors would be unsafe, we also test it in a
+            flight simulator by replaying a closed-loop run with heading errors that rotate the thermal image itself.
+            In closed-loop simulation, the system achieves reliable flight over 52.8&nbsp;km without GNSS, with the
+            autopilot flying on its estimate and a mean match error of 10.1&nbsp;m.
+          </p>
+        </div>
+        <figure>
+          <img src="static/images/flight_simulation.jpg" width="2000" height="1524" loading="lazy"
+            alt="Closed-loop simulated flight: trajectory over the stitched basemap and error of the accepted matches">
+          <figcaption>
+            <strong>Closed-loop simulator evaluation.</strong> (a)&nbsp;Flight trajectory over the stitched basemap,
+            from the start of the GNSS-denied segment (triangle) to its end (square). (b)&nbsp;Least textured part of
+            the route. Shaded: where the matches of RotSTHN (<i>K</i>&nbsp;=&nbsp;1) are rejected, including the
+            intervals in which the filter uses no match. Bottom: error of the accepted matches (log scale) with
+            <i>K</i>&nbsp;=&nbsp;1 (orange) and of the five replays with <i>K</i>&nbsp;=&nbsp;4 and heading errors up to
+            &plusmn;180&deg; (blue: median and range per query accepted in at least three replays). The strip marks the
+            accepted matches with <i>K</i>&nbsp;=&nbsp;1 at the positions of their images.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">BibTeX</h2>
+      <pre><code>@article{xiao2026rotation,
+  title={Rotation-Aware UAV Thermal Geo-localization with Uncertainty-Guided Heading Search},
+  author={Xiao, Jiuhong and Zhang, Ning and Bojko, Adrian and Loianno, Giuseppe},
+  journal={arXiv preprint arXiv:2612.23820},
+  year={2026}
+}</code></pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="content has-text-centered">
+        <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">
+          <img alt="Creative Commons License" style="border-width:0"
+            src="https://i.creativecommons.org/l/by-sa/4.0/88x31.png" />
+        </a>
+      </div>
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This website adapted from the Nerfies templates, which is licensed under a <a rel="license"
+                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0
+                International License</a>.
+            </p>
+            <p>
+              If you use the <a href="https://github.com/xjh19971/RotSTHN">source code</a> of this website,
+              please also link back to the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies source
+                code</a> in your footer.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+
+</html>
